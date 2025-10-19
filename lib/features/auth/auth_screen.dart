@@ -217,31 +217,29 @@ class AccountScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 14),
 
-                // Lista de pedidos recientes (placeholder)
+                // Enlace a listado de pedidos
                 _SectionHeader(title: 'Mis pedidos'),
                 Card(
-                  clipBehavior: Clip.antiAlias,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
-                  child: Column(
-                    children: [
-                      _OrderRow(code: '#cmgtl17w', date: '2025-10-16', items: 1, total: 'Q 6.12'),
-                      const Divider(height: 1),
-                      _OrderRow(code: '#cmgtl0mt', date: '2025-10-16', items: 1, total: 'Q 122.00'),
-                    ],
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14.0),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.receipt_long, size: 28),
+                        const SizedBox(width: 12),
+                        const Expanded(child: Text('Revisa el historial y estado de tus pedidos.')),
+                        const SizedBox(width: 12),
+                        ElevatedButton.icon(
+                          onPressed: () => context.go('/account/orders'),
+                          icon: const Icon(Icons.list_alt),
+                          label: const Text('Ver mis pedidos'),
+                        )
+                      ],
+                    ),
                   ),
                 ),
 
-                const SizedBox(height: 12),
-                // Métricas tarjetas pequeñas
-                _StatsRow(
-                  cards: const [
-                    _StatCard(title: 'PEDIDOS', value: '2', hint: 'Totales'),
-                    _StatCard(title: 'ARTÍCULOS', value: '2', hint: 'Acumulados'),
-                    _StatCard(title: 'GASTADO', value: 'Q 128.12', hint: 'Subtotal acumulado'),
-                    _StatCard(title: 'ÚLTIMO', value: '2025-10-16', hint: 'Fecha'),
-                  ],
-                ),
+                // (Se removieron las métricas de pedidos a solicitud del usuario)
 
                 const SizedBox(height: 12),
                 // Acceso rápido a Admin (solo para usuarios con permiso)
@@ -365,90 +363,6 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _OrderRow extends StatelessWidget {
-  const _OrderRow({required this.code, required this.date, required this.items, required this.total});
-  final String code;
-  final String date;
-  final int items;
-  final String total;
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      isThreeLine: true,
-      title: Text('Pedido $code', style: const TextStyle(fontWeight: FontWeight.w700)),
-  subtitle: Text('$date   |   $items item', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(.6))),
-      trailing: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(total, style: TextStyle(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
-          const SizedBox(height: 4),
-          SizedBox(
-            height: 28,
-            child: OutlinedButton(
-              onPressed: () {},
-              style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 10), visualDensity: VisualDensity.compact),
-              child: const Text('Ver detalle'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+// (Se removió _OrderRow; ahora se usa una pantalla dedicada para el historial de pedidos.)
 
-class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.cards});
-  final List<_StatCard> cards;
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final isWide = c.maxWidth >= 700;
-      final columns = isWide ? 4 : 2;
-      return GridView.count(
-        crossAxisCount: columns,
-        childAspectRatio: isWide ? 2.6 : 2.0,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        physics: const NeverScrollableScrollPhysics(),
-        shrinkWrap: true,
-        children: cards,
-      );
-    });
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.title, required this.value, required this.hint});
-  final String title;
-  final String value;
-  final String hint;
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(value, style: TextStyle(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
-            const SizedBox(height: 4),
-            Text(title, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurface.withOpacity(.6))),
-            if (hint.isNotEmpty)
-              Text(
-                hint,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(.8),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
+// (Se eliminaron _StatsRow y _StatCard al ya no mostrarse métricas en la cuenta)

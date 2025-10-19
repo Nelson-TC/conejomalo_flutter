@@ -23,6 +23,38 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   bool _submitting = false;
   Map<String, dynamic>? _orderResponse;
 
+  String _extractOrderId(Map<String, dynamic> res) {
+    String pick(Map<String, dynamic> m) {
+      final keys = ['id', 'orderId', 'code', 'orderCode', 'uuid'];
+      for (final k in keys) {
+        final v = m[k];
+        if (v != null && v.toString().trim().isNotEmpty) return v.toString();
+      }
+      return '';
+    }
+    // direct
+    var id = pick(res);
+    if (id.isNotEmpty) return id;
+    // nested 'order'
+    final ord = res['order'];
+    if (ord is Map<String, dynamic>) {
+      id = pick(ord);
+      if (id.isNotEmpty) return id;
+    }
+    // nested 'data'
+    final data = res['data'];
+    if (data is Map<String, dynamic>) {
+      id = pick(data);
+      if (id.isNotEmpty) return id;
+      final dataOrder = data['order'];
+      if (dataOrder is Map<String, dynamic>) {
+        id = pick(dataOrder);
+        if (id.isNotEmpty) return id;
+      }
+    }
+    return '';
+  }
+
   @override
   void dispose() {
     _name.dispose();
@@ -44,14 +76,15 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         address: _address.text.trim(),
       );
       setState(() => _orderResponse = res);
-      final id = (res['id'] ?? '').toString();
+  final idRaw = _extractOrderId(res);
+  final id = idRaw.startsWith('#') ? idRaw.substring(1) : idRaw;
       // Clear cart locally; server is expected to clear cookie/cart on order creation.
       ref.read(cart.cartProvider.notifier).clear();
       if (!mounted) return;
       if (id.isNotEmpty) {
-        context.go('/order/$id');
+        context.go('/order/$id', extra: res);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Orden creada')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Orden creada, abre tus pedidos desde Mi cuenta.')));
       }
     } catch (e) {
       if (!mounted) return;

@@ -17,6 +17,7 @@ import 'package:intl/intl.dart';
 import 'core/api_client.dart';
 import 'features/checkout/checkout_screen.dart';
 import 'features/orders/order_confirmation_screen.dart';
+import 'features/orders/orders_list_screen.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/auth/auth_initializer.dart';
 import 'features/auth/providers.dart' as auth;
@@ -123,6 +124,12 @@ class RoutingConfig {
               GoRoute(
                 path: 'account',
                 builder: (c, s) => const AccountScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'orders',
+                    builder: (c, s) => const OrdersListScreen(),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'products',
